@@ -1,5 +1,7 @@
 from tkinter import *
 from tkinter import messagebox
+from tkinter.filedialog import *
+import os
 
 screen=Tk()
 screen.geometry("900x900")
@@ -52,19 +54,54 @@ def edit1():
     else:
         messagebox.showerror("Error","Select a name")
 
+def delete1():
+    index=eba.curselection()
+    if index:
+        del dict1[eba.get(index)]
+        eba.delete(index)
+        clearall()
+    else:
+        messagebox.showerror("Error","Select a name")
+
+def reset():
+    clearall()
+    eba.delete(0,END)
+    dict1.clear()
+
+def save():
+    f=asksaveasfile(defaultextension=".txt")
+    if f :
+        print(dict1,file=f)
+        reset()
+    else:
+        messagebox.showerror("Error","Address book not saved")
+
+def open():
+    global dict1
+    reset()
+    f=askopenfile(title="Open file")
+    if f:
+        dict1=eval(f.read())
+        for i in dict1.keys():
+            eba.insert(END,i)
+        ab.configure(text=os.path.basename(f.name))
+    else:
+        messagebox.showerror("Error","Address book not opened")
+
+
 ab=Label(screen,text="My Address Book")
 ab.place(x=115,y=30)
 
 editb=Button(screen,text="Edit",command=edit1)
 editb.place(x=30,y=750)
 
-db=Button(screen,text="Delete")
+db=Button(screen,text="Delete",command=delete1)
 db.place(x=190,y=750)
 
-sb=Button(screen,text="Save",width=20)
+sb=Button(screen,text="Save",width=20,command=save)
 sb.place(x=325,y=850)
 
-ob=Button(screen,text="Open")
+ob=Button(screen,text="Open",command=open)
 ob.place(x=525,y=30)
 
 nb=Label(screen,text="Name:")
